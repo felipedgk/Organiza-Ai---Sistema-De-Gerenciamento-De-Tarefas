@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Organiza Aí</title>
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#EAEAEA;color:#1a1a1a;min-height:100vh}
+
+    /* AUTH */
+    #tela-auth{display:flex;align-items:center;justify-content:center;min-height:100vh;padding:24px;background:#DCDCDC}
+    .auth-card{background:#F2F2F2;border-radius:12px;padding:40px 36px;width:100%;max-width:400px;box-shadow:0 2px 16px rgba(0,0,0,.12);border:1px solid #CBCBCB}
+    .auth-card h1{font-size:1.6rem;font-weight:700;margin-bottom:4px}
+    .subtitulo{color:#777;font-size:.9rem;margin-bottom:28px}
+    .tabs{display:flex;gap:4px;background:#D4D4D4;border-radius:8px;padding:4px;margin-bottom:24px}
+    .tab-btn{flex:1;padding:8px;border:none;border-radius:6px;background:transparent;cursor:pointer;font-size:.85rem;font-weight:500;color:#777;transition:all .15s}
+    .tab-btn.ativo{background:#F2F2F2;color:#1a1a1a;box-shadow:0 1px 4px rgba(0,0,0,.12)}
+    label{display:block;font-size:.8rem;font-weight:600;color:#777;text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px}
+    input,select,textarea{width:100%;padding:10px 12px;border:1.5px solid #C8C8C8;border-radius:8px;font-size:.95rem;outline:none;background:#FAFAFA;color:#1a1a1a;transition:border-color .15s;margin-bottom:16px}
+    input:focus,select:focus,textarea:focus{border-color:#555;background:#fff}
+    textarea{resize:vertical;min-height:80px}
+    .btn-primario{width:100%;padding:12px;background:#2a2a2a;color:#fff;border:none;border-radius:8px;font-size:.95rem;font-weight:600;cursor:pointer;transition:background .15s}
+    .btn-primario:hover{background:#111}
+    .erro{color:#c0392b;font-size:.85rem;margin-top:-10px;margin-bottom:12px}
+
+    /* SIDEBAR */
+    #tela-app{display:none;min-height:100vh}
+    .sidebar{position:fixed;top:0;left:0;width:240px;height:100vh;background:#E0E0E0;border-right:1px solid #C8C8C8;padding:20px 16px;display:flex;flex-direction:column}
+    .logo{font-size:1.05rem;font-weight:700;padding:8px 12px;margin-bottom:24px;display:flex;align-items:center;gap:8px}
+    .logo span{color:#555}
+    .sidebar-nav a{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:6px;text-decoration:none;color:#333;font-size:.88rem;margin-bottom:2px;transition:background .1s;cursor:pointer}
+    .sidebar-nav a:hover,.sidebar-nav a.ativo{background:#CACACA}
+    .sidebar-footer{margin-top:auto;padding-top:16px;border-top:1px solid #C4C4C4}
+    .usuario-info{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:8px;background:#D4D4D4}
+    .avatar{width:32px;height:32px;border-radius:6px;background:#555;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.85rem;flex-shrink:0}
+    .usuario-nome{font-size:.85rem;font-weight:600}
+    .btn-sair{background:none;border:none;color:#888;cursor:pointer;font-size:.8rem;margin-left:auto;padding:4px 8px;border-radius:4px}
+    .btn-sair:hover{background:#C4C4C4;color:#c0392b}
+
+    /* MAIN */
+    .main-content{margin-left:240px;padding:40px 48px;max-width:900px}
+    .page-header{margin-bottom:32px}
+    .page-header h2{font-size:1.8rem;font-weight:700;letter-spacing:-.4px}
+    .page-header p{color:#777;margin-top:4px}
+    .cards-resumo{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:32px}
+    .card-resumo{background:#E8E8E8;border-radius:10px;padding:20px;border:1px solid #C8C8C8}
+    .card-resumo .numero{font-size:2rem;font-weight:700}
+    .card-resumo .rotulo{font-size:.8rem;color:#777;margin-top:2px}
+
+    /* FILTROS */
+    .filtros{display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap;align-items:center}
+    .chip{padding:6px 14px;border-radius:20px;border:1.5px solid #C4C4C4;background:#E8E8E8;font-size:.82rem;font-weight:500;cursor:pointer;transition:all .15s;color:#333}
+    .chip:hover,.chip.ativo{background:#2a2a2a;border-color:#2a2a2a;color:#fff}
+    .btn-nova-tarefa{margin-left:auto;padding:8px 18px;background:#2a2a2a;color:#fff;border:none;border-radius:8px;font-size:.85rem;font-weight:600;cursor:pointer;transition:background .15s}
+    .btn-nova-tarefa:hover{background:#111}
+
+    /* TAREFAS */
+    #lista-tarefas{display:flex;flex-direction:column;gap:8px}
+    .tarefa-item{background:#E8E8E8;border:1.5px solid #C8C8C8;border-radius:10px;padding:16px 20px;display:flex;align-items:flex-start;gap:14px;transition:box-shadow .15s,border-color .15s;cursor:pointer}
+    .tarefa-item:hover{box-shadow:0 2px 8px rgba(0,0,0,.1);border-color:#AAAAAA}
+    .tarefa-check{width:20px;height:20px;border:2px solid #AAAAAA;border-radius:6px;flex-shrink:0;margin-top:2px;display:flex;align-items:center;justify-content:center;transition:all .15s;cursor:pointer}
+    .tarefa-check.concluida{background:#2a2a2a;border-color:#2a2a2a;color:#fff;font-size:12px}
+    .tarefa-corpo{flex:1;min-width:0}
+    .tarefa-titulo{font-size:.95rem;font-weight:600;margin-bottom:4px}
+    .tarefa-titulo.riscada{text-decoration:line-through;color:#999}
+    .tarefa-meta{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+    .badge{padding:2px 8px;border-radius:4px;font-size:.72rem;font-weight:600;text-transform:uppercase;letter-spacing:.3px}
+    .badge-alta{background:#f5c6c6;color:#7b1a1a}
+    .badge-media{background:#f5e6c6;color:#7b5a1a}
+    .badge-baixa{background:#c6e8d4;color:#1a5e38}
+    .badge-pendente{background:#DCDCDC;color:#555}
+    .badge-em_andamento{background:#cce0f5;color:#1a4a7b}
+    .badge-concluida{background:#c6e8d4;color:#1a5e38}
+    .tarefa-prazo{font-size:.78rem;color:#888}
+    .tarefa-prazo.atrasado{color:#c0392b;font-weight:600}
+    .tarefa-acoes{display:flex;gap:4px}
+    .btn-icone{background:none;border:none;cursor:pointer;padding:6px;border-radius:6px;color:#999;transition:all .15s}
+    .btn-icone:hover{background:#D4D4D4;color:#333}
+    .btn-icone.deletar:hover{color:#c0392b}
+
+    /* MODAL */
+    .overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:100;align-items:center;justify-content:center;padding:24px}
+    .overlay.aberto{display:flex}
+    .modal{background:#F0F0F0;border-radius:12px;padding:32px;width:100%;max-width:480px;box-shadow:0 8px 32px rgba(0,0,0,.2);border:1px solid #C8C8C8}
+    .modal h3{font-size:1.1rem;font-weight:700;margin-bottom:24px}
+    .modal-acoes{display:flex;gap:10px;justify-content:flex-end;margin-top:8px}
+    .btn-cancelar{padding:10px 20px;background:#D4D4D4;border:none;border-radius:8px;cursor:pointer;font-size:.9rem;font-weight:500;color:#333}
+    .btn-cancelar:hover{background:#C4C4C4}
+    .vazio{text-align:center;padding:60px 20px;color:#888}
+    .vazio .icone{font-size:3rem;margin-bottom:12px}
+
+    @media(max-width:768px){.sidebar{display:none}.main-content{margin-left:0;padding:24px 20px}.cards-resumo{grid-template-columns:1fr 1fr}}
+  </style>
+</head>
+<body>
+
+<div id="tela-auth">
+  <div class="auth-card">
+    <h1>Organiza Aí</h1>
+    <p class="subtitulo">Organize suas tarefas de forma simples e rápida.</p>
+    <div class="tabs">
+      <button class="tab-btn ativo" onclick="mudarTab('login')">Entrar</button>
+      <button class="tab-btn" onclick="mudarTab('registrar')">Criar conta</button>
+    </div>
+    <div id="form-login">
+      <label>E-mail</label><input type="email" id="login-email" placeholder="seu@email.com" />
+      <label>Senha</label><input type="password" id="login-senha" placeholder="••••••••" />
+      <div class="erro" id="erro-login"></div>
+      <button class="btn-primario" onclick="fazerLogin()">Entrar →</button>
+    </div>
+    <div id="form-registrar" style="display:none">
+      <label>Nome</label><input type="text" id="reg-nome" placeholder="Seu nome" />
+      <label>E-mail</label><input type="email" id="reg-email" placeholder="seu@email.com" />
+      <label>Senha</label><input type="password" id="reg-senha" placeholder="Mínimo 6 caracteres" />
+      <div class="erro" id="erro-reg"></div>
+      <button class="btn-primario" onclick="registrar()">Criar conta →</button>
+    </div>
+  </div>
+</div>
+
+<div id="tela-app">
+  <div class="sidebar">
+    <div class="logo">📋 Organiza <span>Aí</span></div>
+    <nav class="sidebar-nav">
+      <a class="ativo" onclick="verTodas()">📌 Todas as tarefas</a>
+      <a onclick="verHoje()">☀️ Hoje</a>
+      <a onclick="verPendentes()">⏳ Pendentes</a>
+      <a onclick="verConcluidas()">✅ Concluídas</a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="usuario-info">
+        <div class="avatar" id="avatar-inicial"></div>
+        <span class="usuario-nome" id="nome-usuario"></span>
+        <button class="btn-sair" onclick="sair()">Sair</button>
+      </div>
+    </div>
+  </div>
+  <div class="main-content">
+    <div class="page-header">
+      <h2>Minhas Tarefas</h2>
+      <p>Tudo que você precisa fazer, em um só lugar.</p>
+    </div>
+    <div class="cards-resumo">
+      <div class="card-resumo"><div class="numero" id="cnt-total">0</div><div class="rotulo">Total de tarefas</div></div>
+      <div class="card-resumo"><div class="numero" id="cnt-pendentes">0</div><div class="rotulo">Pendentes</div></div>
+      <div class="card-resumo"><div class="numero" id="cnt-concluidas">0</div><div class="rotulo">Concluídas</div></div>
+    </div>
+    <div class="filtros">
+      <button class="chip ativo" onclick="filtrar('todos',this)">Todos</button>
+      <button class="chip" onclick="filtrar('alta',this)">🔴 Alta</button>
+      <button class="chip" onclick="filtrar('media',this)">🟡 Média</button>
+      <button class="chip" onclick="filtrar('baixa',this)">🟢 Baixa</button>
+      <button class="btn-nova-tarefa" onclick="abrirModal()">+ Nova tarefa</button>
+    </div>
+    <div id="lista-tarefas"></div>
+  </div>
+</div>
+
+<div class="overlay" id="modal-overlay">
+  <div class="modal">
+    <h3 id="modal-titulo">Nova Tarefa</h3>
+    <input type="hidden" id="tarefa-id" />
+    <label>Título *</label><input type="text" id="campo-titulo" placeholder="O que precisa ser feito?" />
+    <label>Descrição</label><textarea id="campo-descricao" placeholder="Detalhes opcionais..."></textarea>
+    <label>Status</label>
+    <select id="campo-status">
+      <option value="pendente">⏳ Pendente</option>
+      <option value="em_andamento">🔄 Em andamento</option>
+      <option value="concluida">✅ Concluída</option>
+    </select>
+    <label>Prioridade</label>
+    <select id="campo-prioridade">
+      <option value="baixa">🟢 Baixa</option>
+      <option value="media" selected>🟡 Média</option>
+      <option value="alta">🔴 Alta</option>
+    </select>
+    <label>Prazo</label><input type="date" id="campo-prazo" />
+    <div class="erro" id="erro-tarefa"></div>
+    <div class="modal-acoes">
+      <button class="btn-cancelar" onclick="fecharModal()">Cancelar</button>
+      <button class="btn-primario" style="width:auto;padding:10px 24px" onclick="salvarTarefa()">Salvar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const API = "";
+  let token = localStorage.getItem("organiza_token") || "";
+  let nomeSalvo = localStorage.getItem("organiza_nome") || "";
+  let cache = [];
+
+  if (token) mostrarApp(nomeSalvo);
+
+  function mostrarApp(nome) {
+    document.getElementById("tela-auth").style.display = "none";
+    document.getElementById("tela-app").style.display  = "block";
+    document.getElementById("nome-usuario").textContent = nome;
+    document.getElementById("avatar-inicial").textContent = nome.charAt(0).toUpperCase();
+    carregar();
+  }
+
+  function mudarTab(tab) {
+    document.getElementById("form-login").style.display     = tab === "login" ? "block" : "none";
+    document.getElementById("form-registrar").style.display = tab === "registrar" ? "block" : "none";
+    document.querySelectorAll(".tab-btn").forEach((b,i) => b.classList.toggle("ativo",(tab==="login")===(i===0)));
+  }
+
+  async function post(url, body, headers={}) {
+    const res = await fetch(url,{method:"POST",headers:{"Content-Type":"application/json",...headers},body:JSON.stringify(body)});
+    return [res, await res.json()];
+  }
+
+  async function fazerLogin() {
+    const [res,data] = await post("/api/auth/login",{email:v("login-email"),senha:v("login-senha")});
+    if (!res.ok) { set("erro-login", data.erro); return; }
+    salvarSessao(data); mostrarApp(data.nome);
+  }
+
+  async function registrar() {
+    const [res,data] = await post("/api/auth/registrar",{nome:v("reg-nome"),email:v("reg-email"),senha:v("reg-senha")});
+    if (!res.ok) { set("erro-reg", data.erro); return; }
+    salvarSessao(data); mostrarApp(data.nome);
+  }
+
+  function salvarSessao(data) {
+    token = data.token; nomeSalvo = data.nome;
+    localStorage.setItem("organiza_token", token);
+    localStorage.setItem("organiza_nome", nomeSalvo);
+  }
+
+  function sair() {
+    token = ""; localStorage.clear();
+    document.getElementById("tela-app").style.display  = "none";
+    document.getElementById("tela-auth").style.display = "flex";
+  }
+
+  const auth = () => ({ Authorization: `Bearer ${token}` });
+
+  async function carregar() {
+    const res = await fetch("/api/tarefas", {headers: auth()});
+    cache = await res.json();
+    set("cnt-total",     cache.length);
+    set("cnt-pendentes",  cache.filter(t => t.status !== "concluida").length);
+    set("cnt-concluidas", cache.filter(t => t.status === "concluida").length);
+    renderizar(cache);
+  }
+
+  function filtrar(tipo, btn) {
+    document.querySelectorAll(".chip").forEach(c => c.classList.remove("ativo"));
+    btn.classList.add("ativo");
+    renderizar(tipo === "todos" ? cache : cache.filter(t => t.prioridade === tipo));
+  }
+
+  function renderizar(lista) {
+    const el = document.getElementById("lista-tarefas");
+    if (!lista.length) { el.innerHTML=`<div class="vazio"><div class="icone">📭</div><p>Nenhuma tarefa aqui ainda.</p></div>`; return; }
+    el.innerHTML = lista.map(t => {
+      const ok = t.status === "concluida";
+      const atrasado = t.prazo && new Date(t.prazo) < new Date() && !ok ? "atrasado" : "";
+      const prazo = t.prazo ? `<span class="tarefa-prazo ${atrasado}">📅 ${new Date(t.prazo+"T12:00:00").toLocaleDateString("pt-BR",{day:"2-digit",month:"short"})}</span>` : "";
+      return `<div class="tarefa-item" onclick="abrirEdicao(${t.id})">
+        <div class="tarefa-check ${ok?"concluida":""}" onclick="toggleStatus(event,${t.id},'${t.status}')">${ok?"✓":""}</div>
+        <div class="tarefa-corpo">
+          <div class="tarefa-titulo ${ok?"riscada":""}">${esc(t.titulo)}</div>
+          <div class="tarefa-meta">
+            <span class="badge badge-${t.prioridade}">${t.prioridade}</span>
+            <span class="badge badge-${t.status}">${t.status.replace("_"," ")}</span>
+            ${prazo}
+          </div>
+        </div>
+        <div class="tarefa-acoes"><button class="btn-icone deletar" onclick="deletar(event,${t.id})">🗑</button></div>
+      </div>`;
+    }).join("");
+  }
+
+  async function toggleStatus(e, id, status) {
+    e.stopPropagation();
+    await fetch(`/api/tarefas/${id}`,{method:"PUT",headers:{"Content-Type":"application/json",...auth()},body:JSON.stringify({status: status==="concluida"?"pendente":"concluida"})});
+    carregar();
+  }
+
+  async function deletar(e, id) {
+    e.stopPropagation();
+    if (!confirm("Excluir esta tarefa?")) return;
+    await fetch(`/api/tarefas/${id}`,{method:"DELETE",headers:auth()});
+    carregar();
+  }
+
+  function abrirModal() {
+    set("modal-titulo","Nova Tarefa"); set("tarefa-id",""); set("campo-titulo","");
+    set("campo-descricao",""); set("campo-status","pendente"); set("campo-prioridade","media");
+    set("campo-prazo",""); set("erro-tarefa","");
+    document.getElementById("modal-overlay").classList.add("aberto");
+  }
+
+  function abrirEdicao(id) {
+    const t = cache.find(x => x.id === id); if (!t) return;
+    set("modal-titulo","Editar Tarefa"); set("tarefa-id", t.id); set("campo-titulo", t.titulo);
+    set("campo-descricao", t.descricao); set("campo-status", t.status); set("campo-prioridade", t.prioridade);
+    set("campo-prazo", t.prazo||""); set("erro-tarefa","");
+    document.getElementById("modal-overlay").classList.add("aberto");
+  }
+
+  function fecharModal() { document.getElementById("modal-overlay").classList.remove("aberto"); }
+
+  async function salvarTarefa() {
+    const id = v("tarefa-id"), titulo = v("campo-titulo").trim();
+    if (!titulo) { set("erro-tarefa","Título é obrigatório."); return; }
+    const body = {titulo, descricao:v("campo-descricao"), status:v("campo-status"), prioridade:v("campo-prioridade"), prazo:v("campo-prazo")||null};
+    const res = await fetch(id?`/api/tarefas/${id}`:"/api/tarefas",{method:id?"PUT":"POST",headers:{"Content-Type":"application/json",...auth()},body:JSON.stringify(body)});
+    if (!res.ok) { set("erro-tarefa",(await res.json()).erro); return; }
+    fecharModal(); carregar();
+  }
+
+  function verTodas()     { renderizar(cache); }
+  function verHoje()      { renderizar(cache.filter(t => t.prazo === new Date().toISOString().slice(0,10))); }
+  function verPendentes() { renderizar(cache.filter(t => t.status !== "concluida")); }
+  function verConcluidas(){ renderizar(cache.filter(t => t.status === "concluida")); }
+
+  // Utilitários
+  const v   = id => document.getElementById(id).value;
+  const set = (id, val) => { const el = document.getElementById(id); if (el) el.value !== undefined && el.tagName !== "DIV" && el.tagName !== "H3" ? el.value = val : el.textContent = val; };
+  const esc = s => s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+
+  document.getElementById("modal-overlay").addEventListener("click", e => { if (e.target.id==="modal-overlay") fecharModal(); });
+</script>
+</body>
+</html>
